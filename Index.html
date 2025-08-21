@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Rastreamento</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            margin: 0;
+            padding-top: 50px;
+        }
+        .container {
+            width: 100%;
+            max-width: 600px;
+            background-color: #fff;
+            padding: 40px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            border-radius: 12px;
+            text-align: center;
+            animation: fadeIn 0.8s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        h1 {
+            color: #1a237e;
+            font-size: 2.2em;
+            margin-bottom: 20px;
+        }
+        p.description {
+            color: #616161;
+            font-size: 1.1em;
+            margin-bottom: 30px;
+        }
+        .search-box {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+        #tracking-code {
+            padding: 15px 20px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+            width: 70%;
+            transition: border-color 0.3s;
+        }
+        #tracking-code:focus {
+            outline: none;
+            border-color: #1a237e;
+        }
+        #track-button {
+            padding: 15px 30px;
+            background-color: #1a237e;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.2s;
+        }
+        #track-button:hover {
+            background-color: #303f9f;
+            transform: translateY(-2px);
+        }
+        .result-box {
+            margin-top: 30px;
+            text-align: left;
+            padding: 25px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            background-color: #fafafa;
+            animation: slideIn 0.6s ease-out;
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .event {
+            border-left: 3px solid #64b5f6;
+            padding-left: 20px;
+            margin-bottom: 25px;
+        }
+        .event h3 {
+            margin: 0 0 5px 0;
+            font-size: 1.2em;
+            color: #1565c0;
+        }
+        .event p {
+            margin: 0;
+            color: #555;
+        }
+        .alert-message {
+            margin-top: 30px;
+            padding: 20px;
+            background-color: #ffcdd2;
+            border-left: 5px solid #d32f2f;
+            border-radius: 8px;
+            color: #c62828;
+            font-weight: bold;
+            font-size: 1.1em;
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Rastreamento de Pedidos</h1>
+    <p class="description">Digite o código de rastreamento para verificar a situação do seu pedido.</p>
+
+    <div class="search-box">
+        <input type="text" id="tracking-code" placeholder="Ex: ABC123DEF456" maxlength="12">
+        <button id="track-button">Rastrear</button>
+    </div>
+
+    <div id="result-area" style="display: none;">
+        </div>
+</div>
+
+<script>
+    document.getElementById('track-button').addEventListener('click', function() {
+        const code = document.getElementById('tracking-code').value.trim();
+        const resultArea = document.getElementById('result-area');
+        
+        // Limpa a área de resultados
+        resultArea.innerHTML = '';
+        resultArea.style.display = 'none';
+
+        if (code === '') {
+            alert('Por favor, digite um código de rastreamento.');
+            return;
+        }
+
+        // Simulação de dados de rastreamento
+        const trackingData = {
+            'EXEMPLO12345': [
+                {
+                    status: 'Pedido Postado',
+                    location: 'Santa Catarina',
+                    date: '19/08/2025 10:30'
+                },
+                {
+                    status: 'Em Trânsito',
+                    location: 'Unidade de Tratamento, Curitiba - PR',
+                    date: '20/08/2025 15:00'
+                },
+                {
+                    status: 'Regularização Fiscal',
+                    location: 'Unidade Alfandegária, São Paulo - SP',
+                    date: '21/08/2025 09:00'
+                }
+            ],
+            'EXEMPLO67890': [
+                {
+                    status: 'Pedido Postado',
+                    location: 'Santa Catarina',
+                    date: '18/08/2025 14:45'
+                },
+                {
+                    status: 'Entregue',
+                    location: 'Belo Horizonte - MG',
+                    date: '21/08/2025 11:20'
+                }
+            ]
+        };
+
+        const data = trackingData[code.toUpperCase()];
+
+        if (data) {
+            let htmlContent = `<div class="result-box">`;
+            data.forEach(event => {
+                htmlContent += `
+                    <div class="event">
+                        <h3>${event.status}</h3>
+                        <p><strong>Local:</strong> ${event.location}</p>
+                        <p><strong>Data:</strong> ${event.date}</p>
+                    </div>
+                `;
+            });
+
+            // Adiciona a mensagem de regularização fiscal se o último status for esse
+            const lastStatus = data[data.length - 1].status;
+            if (lastStatus === 'Regularização Fiscal') {
+                htmlContent += `
+                    <div class="alert-message">
+                        AVISO: Pedido em regularização Fiscal. Fale com o dono da loja para o pagamento da taxa de R$27,00. Prazo de pagamento de 24h. Após esse tempo, não será mais possível reaver o seu produto.
+                    </div>
+                `;
+            }
+
+            htmlContent += `</div>`;
+            resultArea.innerHTML = htmlContent;
+            resultArea.style.display = 'block';
+
+        } else {
+            resultArea.innerHTML = `
+                <div class="result-box" style="text-align: center;">
+                    <h3>Código não encontrado.</h3>
+                    <p>Verifique o código e tente novamente.</p>
+                </div>
+            `;
+            resultArea.style.display = 'block';
+        }
+    });
+</script>
+
+</body>
+</html>
